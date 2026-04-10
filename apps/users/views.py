@@ -1,97 +1,115 @@
-from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_view
-from rest_framework.generics import CreateAPIView, DestroyAPIView, ListAPIView, RetrieveAPIView, UpdateAPIView
-from rest_framework.permissions import AllowAny
+import logging
+import secrets
 
-from apps.users.models import User
-from apps.users.serializers import PrivateUserSerializer, PublicUserSerializer
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.models import Group
+from django.core.mail import send_mail
+from django.http import HttpResponseForbidden, HttpResponse, HttpRequest
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse, reverse_lazy
+from django.views.generic import CreateView, ListView, UpdateView
 
-from .permissions import IsSelfOrAdmin
+from config.settings import EMAIL_HOST_USER
+
+from .forms import CustomUserCreationForm, ProfileUpdateForm
+from .models import User
+
+logger = logging.getLogger(__name__)
 
 
-@extend_schema(
-    tags=["Пользователи"],
-    description="Регистрация нового пользователя",
-    responses={201: PublicUserSerializer},
-)
-class UserCreateAPIView(CreateAPIView):
-    """Регистрация пользователя."""
+class RegisterView(CreateView):
+    model = User
+    form_class = CustomUserCreationForm
+    template_name = "users/register.html"
+    success_url = reverse_lazy("users:login")
 
-    serializer_class = PublicUserSerializer
-    queryset = User.objects.all()
-    permission_classes = (AllowAny,)
-
-    def perform_create(self, serializer):
-        user = serializer.save(is_active=True)
-        user.set_password(user.password)
+    def form_valid(self, form):
+        user = form.save()
+        user.is_active = False
+        token = secrets.token_hex(16)
+        user.token = token
         user.save()
+        # Добавляем пользователя в группу "User"
+        group, _ = Group.objects.get_or_create(name="Users")
+        user.groups.add(group)
+        host = self.request.get_host()
+        url = f"http://{host}/users/email-confirm/{token}/"
+        try:
+            send_mail(
+                subject="Подтверждение почты",
+                message=f"Для завершения регистрации, перейдите по ссылке {url}",
+                from_email=EMAIL_HOST_USER,
+                recipient_list=[user.email],
+            )
+            logger.info(f"Зарегистрирован новый пользователь {user.email}. Письмо подтверждения отправлено.")
+        except Exception as e:
+            logger.error(f"Ошибка отправки письма подтверждения пользователю {user.email}: {e}")
+        return super().form_valid(form)
 
 
-@extend_schema(
-    tags=["Пользователи"],
-    description="Получение списка пользователей",
-    responses={200: PublicUserSerializer(many=True)},
-)
-class UserListAPIView(ListAPIView):
+def email_verification(request, token):
+    user = get_object_or_404(User, token=token)
+    user.is_active = True
+    user.save()
+    logger.info(f"Пользователь {user.email} подтвердил email и активирован.")
+    return redirect(reverse("users:login"))
+
+
+class ProfileUpdateView(LoginRequiredMixin, UpdateView):
+    model = User
+    form_class = ProfileUpdateForm
+    template_name = "users/profile_edit.html"
+
+    def get_object(self, queryset=None):
+        return self.request.user
+
+    def get_success_url(self):
+        return reverse_lazy("users:profile_edit")
+
+
+class CustomUserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     """Список пользователей."""
 
-    queryset = User.objects.all()
-    serializer_class = PublicUserSerializer
+    model = User
+    template_name = "users/users_list.html"
+    context_object_name = "users"
+    permission_required = "users.view_customuser"
 
 
-@extend_schema(
-    tags=["Пользователи"],
-)
-@extend_schema_view(
-    retrieve=extend_schema(
-        description=(
-            "Получение профиля пользователя. "
-            "Владелец видит расширенную информацию, "
-            "остальные — публичные данные."
-        ),
-        responses={
-            200: PublicUserSerializer,
-            401: OpenApiResponse(description="Неавторизован"),
-            404: OpenApiResponse(description="Пользователь не найден"),
-        },
-    )
-)
-class UserRetrieveAPIView(RetrieveAPIView):
-    """Просмотр профиля пользователя."""
+class BlockUserView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    """Для блокировки пользователя (ставим is_active=False)."""
 
-    queryset = User.objects.all()
+    model = User
+    fields = []  # форма не нужна, действие — флаг
+    permission_required = "users.can_block_users"
+    success_url = reverse_lazy("users:users_list")
 
-    def get_serializer_class(self):
-        if self.request.user == self.get_object():
-            return PrivateUserSerializer
-        return PublicUserSerializer
+    def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        user_to_block = self.get_object()
+
+        # запрет блокировки себя и суперпользователей
+        if user_to_block == request.user or user_to_block.is_superuser:
+            return HttpResponseForbidden("Нельзя блокировать этого пользователя.")
+
+        if not user_to_block.is_active:
+            return redirect("users:users_list")
+
+        user_to_block.is_active = False
+        user_to_block.save(update_fields=["is_active"])
+        return redirect("users:users_list")
 
 
-@extend_schema(
-    tags=["Пользователи"],
-    description="Обновление профиля пользователя (только владелец или администратор)",
-    responses={
-        200: PrivateUserSerializer,
-        403: OpenApiResponse(description="Нет прав доступа"),
-    },
-)
-class UserUpdateAPIView(UpdateAPIView):
-    """Обновление профиля пользователя."""
+class UnblockUserView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    """Для разблокировки пользователя (ставим is_active=True)."""
 
-    queryset = User.objects.all()
-    serializer_class = PrivateUserSerializer
-    permission_classes = (IsSelfOrAdmin,)
+    model = User
+    fields = []
+    permission_required = "users.can_unblock_users"
+    success_url = reverse_lazy("users:users_list")
 
+    def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        user_to_unblock = self.get_object()
 
-@extend_schema(
-    tags=["Пользователи"],
-    description="Удаление пользователя (только владелец или администратор)",
-    responses={
-        204: OpenApiResponse(description="Пользователь удалён"),
-        403: OpenApiResponse(description="Нет прав доступа"),
-    },
-)
-class UserDestroyAPIView(DestroyAPIView):
-    """Удаление пользователя."""
-
-    queryset = User.objects.all()
-    permission_classes = (IsSelfOrAdmin,)
+        user_to_unblock.is_active = True
+        user_to_unblock.save(update_fields=["is_active"])
+        return redirect("users:users_list")

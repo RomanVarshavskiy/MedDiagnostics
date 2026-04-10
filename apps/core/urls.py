@@ -1,9 +1,8 @@
 from django.urls import path
-from . import views
+from .views import HomePageView
 
 app_name = "core"
 
 urlpatterns = [
-    path("", views.index, name="index"),
-    # другие пути
+    path("", HomePageView.as_view(), name="home"),
 ]

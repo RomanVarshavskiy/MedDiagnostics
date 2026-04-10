@@ -4,6 +4,5 @@ from . import views
 app_name = "appointments"
 
 urlpatterns = [
-    path("", views.index, name="index"),
-    # другие пути
+    path("create/", AppointmentCreateView.as_view(), name="create"),
 ]
