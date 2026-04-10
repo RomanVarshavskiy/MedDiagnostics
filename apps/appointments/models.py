@@ -30,6 +30,14 @@ class Appointment(models.Model):
         """Возвращает строковое представление записи."""
         return f"{self.user} - {self.service}"
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["service", "appointment_date", "appointment_time"],
+                name="unique_appointment_slot"
+            )
+        ]
+
 
 class DiagnosticResult(models.Model):
     """Хранит результаты диагностики пользователя."""
@@ -46,3 +54,5 @@ class DiagnosticResult(models.Model):
     def __str__(self):
         """Возвращает строковое представление результата диагностики."""
         return f"Result for {self.user}"
+
+
