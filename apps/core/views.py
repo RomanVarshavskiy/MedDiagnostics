@@ -1,7 +1,8 @@
 import logging
 
 from django.contrib import messages
-from django.views.generic import TemplateView
+from django.urls import reverse_lazy
+from django.views.generic import TemplateView, CreateView
 
 from apps.core.forms import FeedbackForm
 from apps.services.models import Service
@@ -10,30 +11,50 @@ from apps.core.models import Feedback
 logger = logging.getLogger(__name__)
 
 class HomePageView(TemplateView):
+    """Главная страница — только отображение данных"""
+
     template_name = "core/home.html"
 
-    def get(self, request, *args, **kwargs):
-        query = request.GET.get("q")
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        query = self.request.GET.get("q")
 
         services = Service.objects.filter(is_active=True)
 
         if query:
             services = services.filter(name__icontains=query)
+            logger.info(f"Поиск услуг выполнен: запрос='{query}'")
 
-        context = self.get_context_data()
         context["services"] = services[:6]
         context["query"] = query
-        context["form"] = FeedbackForm()
-        return self.render_to_response(context)
+        context["feedback_form"] = FeedbackForm()
 
-    def post(self, request, *args, **kwargs):
-        form = FeedbackForm(request.POST)
+        logger.info("Открыта главная страница сайта")
 
-        if form.is_valid():
-            form.save()
-            logger.info(f"Обратная связь отправлена | email={form.cleaned_data['email']}")
-            messages.success(request, "Сообщение успешно отправлено!")
-        else:
-            logger.warning("Ошибка в форме обратной связи")
+        return context
 
-        return self.get(request, *args, **kwargs)
+class FeedbackCreateView(CreateView):
+    """Отдельная view для обработки формы обратной связи"""
+
+    model = Feedback
+    form_class = FeedbackForm
+    success_url = reverse_lazy("core:home")
+
+    def form_valid(self, form):
+        feedback = form.save()
+
+        logger.info(
+            f"Новое сообщение обратной связи от {feedback.email} (ID={feedback.id})"
+        )
+
+        messages.success(self.request, "Сообщение успешно отправлено!")
+        return super().form_valid(form)
+
+    def form_invalid(self, form):
+        logger.warning(
+            f"Ошибка отправки формы обратной связи: {form.errors}"
+        )
+
+        messages.error(self.request, "Ошибка при отправке сообщения")
+        return super().form_invalid(form)

@@ -1,5 +1,5 @@
 from django.urls import path
-from api_views import ServiceListAPI, ServiceDetailAPI
+from .api_views import ServiceListAPI, ServiceDetailAPI
 
 app_name = "services_api"
 

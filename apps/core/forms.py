@@ -3,7 +3,7 @@ from apps.core.models import Feedback
 
 
 class FeedbackForm(forms.ModelForm):
-    """Форма обратной связи с сайта."""
+    """Форма обратной связи."""
 
     class Meta:
         model = Feedback
@@ -25,3 +25,14 @@ class FeedbackForm(forms.ModelForm):
             }),
         }
 
+    def clean(self):
+        cleaned_data = super().clean()
+
+        name = cleaned_data.get("name")
+        email = cleaned_data.get("email")
+        message = cleaned_data.get("message")
+
+        if not name or not email or not message:
+            raise forms.ValidationError("Все поля обязательны для заполнения")
+
+        return cleaned_data

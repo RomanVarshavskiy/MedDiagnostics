@@ -84,14 +84,29 @@
 <section class="bg-light p-5 rounded">
     <h2 class="text-center mb-4">Связаться с нами</h2>
 
-    <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
+    <form method="post" action="{% url 'core:feedback' %}">
+        {% csrf_token %}
 
-    <button type="submit" class="btn btn-primary w-100">
-        Отправить
-    </button>
-</form>
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+                {{ feedback_form.name }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                {{ feedback_form.email }}
+            </div>
+
+        </div>
+
+        <div class="mb-3">
+            {{ feedback_form.message }}
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+            Отправить
+        </button>
+    </form>
 </section>
 
 <section class="mt-5">

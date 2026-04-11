@@ -1,0 +1,26 @@
+[
+  {
+    "model": "appointments.appointment",
+    "pk": 1,
+    "fields": {
+      "user": 2,
+      "service": 1,
+      "appointment_date": "2026-05-01",
+      "appointment_time": "10:00:00",
+      "status": "confirmed",
+      "notes": "Первичный прием",
+      "created_at": "2026-04-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "appointments.diagnosticresult",
+    "pk": 1,
+    "fields": {
+      "user": 2,
+      "appointment": 1,
+      "file": "results/test.pdf",
+      "description": "Результат УЗИ",
+      "created_at": "2026-04-01T12:00:00Z"
+    }
+  }
+]

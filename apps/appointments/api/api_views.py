@@ -2,7 +2,7 @@ import logging
 
 from rest_framework import viewsets, permissions
 from apps.appointments.models import Appointment
-from .serializers import AppointmentSerializer
+from .api_serializers import AppointmentSerializer
 
 logger = logging.getLogger(__name__)
 

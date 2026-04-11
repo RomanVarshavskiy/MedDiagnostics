@@ -18,11 +18,9 @@ urlpatterns = [
     path("services/", include("apps.services.urls", namespace="services")),
 
     # DRF API
-    path('api/users/', include('apps.users.api_urls', namespace='api-users')),
-    path('api/appointments/', include('apps.appointments.api_urls', namespace='api-appointments')),
-    path("api/core/", include("apps.core.api_urls", namespace="api-core")),
-    path("api/services/", include("apps.services.api_urls", namespace="api-services")),
-    path("api/dashboard/", include("apps.dashboard.urls", namespace="api-dashboard")),
+    path('api/users/', include('apps.users.api.api_urls', namespace='api-users')),
+    path('api/appointments/', include('apps.appointments.api.api_urls')),
+    path("api/services/", include("apps.services.api.api_urls", namespace="api-services")),
 
     # Документация API
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),

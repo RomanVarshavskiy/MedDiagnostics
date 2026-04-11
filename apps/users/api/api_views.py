@@ -5,7 +5,7 @@ from rest_framework.permissions import AllowAny
 from apps.users.models import User
 from apps.users.serializers import PrivateUserSerializer, PublicUserSerializer
 
-from .permissions import IsSelfOrAdmin
+from apps.users.permissions import IsSelfOrAdmin
 
 
 @extend_schema(

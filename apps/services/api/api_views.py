@@ -1,6 +1,6 @@
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 from apps.services.models import Service
-from .serializers import ServiceSerializer
+from apps.services.serializers import ServiceSerializer
 
 
 class ServiceListAPI(ListAPIView):

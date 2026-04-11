@@ -2,8 +2,7 @@ from django.urls import path
 from rest_framework.permissions import AllowAny
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from apps.users.apps import UsersConfig
-from apps.users.views import (
+from apps.users.api.api_views import (
     UserCreateAPIView,
     UserDestroyAPIView,
     UserListAPIView,
