@@ -1,8 +1,13 @@
+import logging
+
 from django.contrib import messages
 from django.views.generic import TemplateView
+
+from apps.core.forms import FeedbackForm
 from apps.services.models import Service
 from apps.core.models import Feedback
 
+logger = logging.getLogger(__name__)
 
 class HomePageView(TemplateView):
     template_name = "core/home.html"
@@ -18,20 +23,17 @@ class HomePageView(TemplateView):
         context = self.get_context_data()
         context["services"] = services[:6]
         context["query"] = query
+        context["form"] = FeedbackForm()
         return self.render_to_response(context)
 
     def post(self, request, *args, **kwargs):
-        # обработка формы обратной связи
-        name = request.POST.get("name")
-        email = request.POST.get("email")
-        message = request.POST.get("message")
+        form = FeedbackForm(request.POST)
 
-        if name and email and message:
-            Feedback.objects.create(
-                name=name,
-                email=email,
-                message=message
-            )
+        if form.is_valid():
+            form.save()
+            logger.info(f"Обратная связь отправлена | email={form.cleaned_data['email']}")
             messages.success(request, "Сообщение успешно отправлено!")
+        else:
+            logger.warning("Ошибка в форме обратной связи")
 
         return self.get(request, *args, **kwargs)

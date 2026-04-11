@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="mb-3">Медицинские услуги</h2>
+
+<form method="get" class="row g-2 mb-4">
+
+    <div class="col-md-4">
+        <input type="text" name="search" class="form-control" placeholder="Поиск услуги...">
+    </div>
+
+    <div class="col-md-3">
+        <input type="number" name="min_price" class="form-control" placeholder="Мин. цена">
+    </div>
+
+    <div class="col-md-3">
+        <input type="number" name="max_price" class="form-control" placeholder="Макс. цена">
+    </div>
+
+    <div class="col-md-2">
+        <button class="btn btn-primary w-100">
+            <i class="bi bi-search"></i> Найти
+        </button>
+    </div>
+
+</form>
+
+<div class="row">
+    {% for service in services %}
+    <div class="col-md-4 mb-3">
+
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+
+                <h5>{{ service.name }}</h5>
+                <p class="text-muted">
+                    {{ service.category.name }}
+                </p>
+
+                <p>{{ service.description|truncatewords:12 }}</p>
+
+                <p><strong>{{ service.price }} ₴</strong></p>
+
+                <a href="{% url 'services:detail' service.id %}" class="btn btn-outline-primary btn-sm">
+                    Подробнее
+                </a>
+
+                <a href="{% url 'appointments:create' %}" class="btn btn-success btn-sm">
+                    Записаться
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

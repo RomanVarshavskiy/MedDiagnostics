@@ -17,8 +17,8 @@ class Appointment(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     service = models.ForeignKey(Service, on_delete=models.CASCADE)
 
-    appointment_date = models.DateField()
-    appointment_time = models.TimeField()
+    appointment_date = models.DateField(db_index=True)
+    appointment_time = models.TimeField(db_index=True)
 
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
 
@@ -28,31 +28,45 @@ class Appointment(models.Model):
 
     def __str__(self):
         """Возвращает строковое представление записи."""
-        return f"{self.user} - {self.service}"
+        return f"{self.user} | {self.service} | {self.appointment_date} {self.appointment_time}"
 
     class Meta:
+        indexes = [
+            models.Index(fields=["appointment_date", "appointment_time"]),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["service", "appointment_date", "appointment_time"],
                 name="unique_appointment_slot"
             )
         ]
+        ordering = ["-appointment_date", "-appointment_time"]
+        verbose_name = "Запись"
+        verbose_name_plural = "Записи"
 
 
 class DiagnosticResult(models.Model):
-    """Хранит результаты диагностики пользователя."""
-
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
 
-    file = models.FileField(upload_to="results/")
-    description = models.TextField(
-        blank=True, null=True, verbose_name="description", help_text="Описание результата диагностики"
+    appointment = models.ForeignKey(
+        Appointment,
+        on_delete=models.CASCADE,
+        related_name="results"
     )
+
+    file = models.FileField(upload_to="results/")
+    description = models.TextField(blank=True, null=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="diagnostic_results"
+    )
+
     def __str__(self):
         """Возвращает строковое представление результата диагностики."""
-        return f"Result for {self.user}"
+        return f"{self.user} - {self.appointment} ({self.created_at.date()})"
 
 

@@ -7,13 +7,8 @@ from datetime import date
 from apps.appointments.models import Appointment
 from apps.appointments.utils import generate_time_slots
 
-class AppointmentForm(forms.ModelForm):
-    """
-    Форма записи на приём с валидацией:
-    - запрет прошедших дат
-    - запрет занятых слотов
-    """
 
+class AppointmentForm(forms.ModelForm):
     appointment_time = forms.ChoiceField(choices=[])
 
     class Meta:
@@ -23,14 +18,9 @@ class AppointmentForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        from apps.appointments.models import Appointment
-        from apps.appointments.utils import generate_time_slots
-
         self.fields["appointment_date"].widget = forms.DateInput(attrs={"type": "date"})
 
         slots = generate_time_slots()
-
-        # дата, выбранная пользователем
         date_value = self.data.get("appointment_date")
 
         available_slots = []
@@ -39,6 +29,21 @@ class AppointmentForm(forms.ModelForm):
             slot_str = slot.strftime("%H:%M")
 
             is_taken = False
+
+            if date_value:
+                is_taken = Appointment.objects.filter(
+                    appointment_date=date_value,
+                    appointment_time=slot
+                ).exists()
+
+            if not is_taken:
+                available_slots.append((slot_str, slot_str))
+
+        self.fields["appointment_time"].choices = available_slots
+
+        # Bootstrap
+        for field in self.fields.values():
+            field.widget.attrs.update({"class": "form-control"})
 
     def clean_appointment_date(self):
         """Запрет выбора прошлых дат."""

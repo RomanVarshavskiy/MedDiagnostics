@@ -85,25 +85,13 @@
     <h2 class="text-center mb-4">Связаться с нами</h2>
 
     <form method="post">
-        {% csrf_token %}
-        <div class="row">
+    {% csrf_token %}
+    {{ form.as_p }}
 
-            <div class="col-md-6 mb-3">
-                <input type="text" name="name" class="form-control" placeholder="Ваше имя">
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <input type="email" name="email" class="form-control" placeholder="Email">
-            </div>
-
-        </div>
-
-        <div class="mb-3">
-            <textarea name="message" class="form-control" rows="4" placeholder="Сообщение"></textarea>
-        </div>
-
-        <button type="submit" class="btn btn-primary w-100">Отправить</button>
-    </form>
+    <button type="submit" class="btn btn-primary w-100">
+        Отправить
+    </button>
+</form>
 </section>
 
 <section class="mt-5">

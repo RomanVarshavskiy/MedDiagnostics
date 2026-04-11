@@ -26,12 +26,17 @@ class RegisterView(CreateView):
     def form_valid(self, form):
         user = form.save()
         user.is_active = False
+
+        logger.info(f"New user registered | email={user.email}")
+
         token = secrets.token_hex(16)
         user.token = token
         user.save()
+
         # Добавляем пользователя в группу "User"
         group, _ = Group.objects.get_or_create(name="Users")
         user.groups.add(group)
+
         host = self.request.get_host()
         url = f"http://{host}/users/email-confirm/{token}/"
         try:

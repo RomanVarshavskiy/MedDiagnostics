@@ -1,9 +1,18 @@
 from django.urls import path
-from . import views
+from apps.services.views import (
+    ServiceListView,
+    ServiceDetailView,
+    ServiceCreateView,
+    ServiceUpdateView,
+    ServiceDeleteView,
+)
 
 app_name = "services"
 
 urlpatterns = [
-    path("", views.index, name="index"),
-    # другие пути
+    path("", ServiceListView.as_view(), name="list"),
+    path("<int:pk>/", ServiceDetailView.as_view(), name="detail"),
+    path("create/", ServiceCreateView.as_view(), name="create"),
+    path("<int:pk>/update/", ServiceUpdateView.as_view(), name="update"),
+    path("<int:pk>/delete/", ServiceDeleteView.as_view(), name="delete"),
 ]

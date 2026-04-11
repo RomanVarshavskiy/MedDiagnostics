@@ -1,11 +1,15 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView
+from .services import send_appointment_confirmation, create_appointment
 
 from apps.appointments.forms import AppointmentForm, DiagnosticResultForm
 from apps.appointments.models import Appointment, DiagnosticResult
+import logging
 
+logger = logging.getLogger(__name__)
 
 class AppointmentCreateView(LoginRequiredMixin, CreateView):
     """
@@ -19,11 +23,26 @@ class AppointmentCreateView(LoginRequiredMixin, CreateView):
     success_url = reverse_lazy("appointments:list")
 
     def form_valid(self, form):
-        """Привязывает запись к текущему пользователю."""
         form.instance.user = self.request.user
 
-        messages.success(self.request, "Вы успешно записались на приём!")
-        return super().form_valid(form)
+        logger.info(
+            f"Создание записи | пользователь={self.request.user.email} | "
+            f"услуга={form.cleaned_data['service']} | "
+            f"дата={form.cleaned_data['appointment_date']} | "
+            f"время={form.cleaned_data['appointment_time']}"
+        )
+
+        response = super().form_valid(form)
+
+        try:
+            send_appointment_confirmation(self.object)
+            logger.info(f"Письмо подтверждения отправлено | запись_id={self.object.id}")
+        except Exception as e:
+            logger.error(
+                f"Ошибка отправки письма | запись_id={self.object.id} | ошибка={e}"
+            )
+
+        return response
 
 
 class AppointmentListView(LoginRequiredMixin, ListView):
@@ -37,8 +56,15 @@ class AppointmentListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         """Возвращает только записи текущего пользователя."""
-        return Appointment.objects.filter(user=self.request.user).order_by("-appointment_date", "-appointment_time")
 
+        logger.info(f"Получение списка записей | пользователь={self.request.user.email}")
+
+        return (
+            Appointment.objects
+            .select_related("service")
+            .filter(user=self.request.user)
+            .order_by("-appointment_date", "-appointment_time")
+        )
 
 class DiagnosticResultCreateView(UserPassesTestMixin, CreateView):
     """
@@ -55,6 +81,12 @@ class DiagnosticResultCreateView(UserPassesTestMixin, CreateView):
         return self.request.user.is_staff
 
     def form_valid(self, form):
+        form.instance.user = self.request.user
+
+        logger.info(
+            f"Загрузка результата диагностики | пользователь={self.request.user.email}"
+        )
+
         messages.success(self.request, "Результат успешно загружен")
         return super().form_valid(form)
 
@@ -69,4 +101,9 @@ class DiagnosticResultListView(LoginRequiredMixin, ListView):
     context_object_name = "results"
 
     def get_queryset(self):
-        return DiagnosticResult.objects.filter(user=self.request.user).order_by("-created_at")
+        return (
+            DiagnosticResult.objects
+            .select_related("appointment")
+            .filter(user=self.request.user)
+            .order_by("-created_at")
+        )
