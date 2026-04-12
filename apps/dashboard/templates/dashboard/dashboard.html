@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Личный кабинет{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">📊 Личный кабинет</h2>
+
+<!-- STATS -->
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <h6>Всего записей</h6>
+            <h3>{{ stats.total }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <h6>Ожидают</h6>
+            <h3 class="text-warning">{{ stats.pending }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <h6>Подтверждены</h6>
+            <h3 class="text-success">{{ stats.confirmed }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <h6>Завершены</h6>
+            <h3 class="text-primary">{{ stats.completed }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<!-- APPOINTMENTS -->
+<h4 class="mb-3">📅 Последние записи</h4>
+
+<div class="row">
+
+    {% for a in appointments %}
+    <div class="col-md-6 mb-3">
+
+        <div class="card shadow-sm p-3">
+
+            <div class="d-flex justify-content-between">
+                <strong>{{ a.service.name }}</strong>
+
+                {% if a.status == "confirmed" %}
+                    <span class="badge bg-success">Подтверждена</span>
+                {% elif a.status == "pending" %}
+                    <span class="badge bg-warning text-dark">Ожидает</span>
+                {% elif a.status == "canceled" %}
+                    <span class="badge bg-danger">Отменена</span>
+                {% else %}
+                    <span class="badge bg-primary">Завершена</span>
+                {% endif %}
+            </div>
+
+            <div class="text-muted mt-2">
+                📅 {{ a.appointment_date }}<br>
+                ⏰ {{ a.appointment_time }}
+            </div>
+
+        </div>
+
+    </div>
+    {% empty %}
+        <p>Нет записей</p>
+    {% endfor %}
+
+</div>
+
+<!-- RESULTS -->
+<h4 class="mt-4 mb-3">📄 Последние результаты</h4>
+
+<div class="list-group">
+
+    {% for r in results %}
+        <a href="{{ r.file.url }}" class="list-group-item list-group-item-action">
+            📎 {{ r.description|default:"Без описания" }}
+            <span class="text-muted float-end">{{ r.created_at }}</span>
+        </a>
+    {% empty %}
+        <p>Нет результатов</p>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

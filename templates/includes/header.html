@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="d-none">
+<symbol id="med-ecg-m" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10" fill="#eaf2ff"/>
+
+    <path d="M3 13 L6 13 L8 9 L10 15 L12 7 L14 15 L16 9 L18 13 L21 13"
+          fill="none"
+          stroke="#0d6efd"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <circle cx="19" cy="6" r="1.5" fill="#dc3545"/>
+</symbol>
+</svg>
+<nav class="navbar navbar-expand-md fixed-top">
+    <div class="container">
+        <a href="{% url 'core:home' %}" class="navbar-brand d-flex align-items-center">
+
+            <svg class="bi pe-none me-2" width="40" height="32" aria-hidden="true" style="fill: currentColor;">
+                <use href="#med-ecg-m"></use>
+            </svg>
+
+            <strong>MedDiagnostics</strong>
+        </a>
+        <form class="mx-auto flex-grow-1 px-3 d-none d-lg-block" role="search" style="max-width: 320px;">
+            <input type="search" class="form-control form-control-dark text-bg-white"
+                   placeholder="Поиск..."
+                   aria-label="Search">
+        </form>
+        <ul class="mx-auto nav navbar-nav ms-auto mb-2 mb-md-0">
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'core:home' %}">Главная</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#scrollspyHeading2">Возможности</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#scrollspyHeading2">Цены</a>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button"
+                   aria-expanded="false">Ресурсы</a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#">Управление клиентами</a>
+                    </li>
+                    {% if user.is_superuser or not perms.users.view_customuser %}
+                    <li><a class="dropdown-item" href="#">Управление сообщениями</a>
+                    </li>
+                    {% endif %}
+                    <li><a class="dropdown-item" href="#">Управление рассылками</a></li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    {% if user.is_superuser or perms.users.view_customuser %}
+                    <li><a class="dropdown-item" href="{% url 'users:users_list' %}">Список пользователей сервиса</a>
+                    </li>
+                    {% endif %}
+                    {% if user.is_superuser or not perms.users.view_customuser %}
+                    <li><a class="dropdown-item" href="#">Отправка сообщений по
+                        требованию</a></li>
+                    <li><a class="dropdown-item" href="#">Попытки рассылок</a></li>
+                    {% endif %}
+                </ul>
+            </li>
+        </ul>
+
+        <div class="d-flex ms-auto gap-2">
+            {% if user.is_authenticated %}
+            <div class="dropdown">
+                <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                    {{ user.username }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark">
+                    <form method="post" action="{% url 'users:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item">Выйти</button>
+                    </form>
+                    <li><a class="dropdown-item" href="{% url 'users:profile_edit' %}">Редактировать</a></li>
+                </ul>
+            </div>
+
+            {% else %}
+            <a id="loginButton" class="btn btn-outline-light" href="{% url 'users:login' %}">Войти</a>
+            <a class="btn btn-secondary" href="{% url 'users:register' %}">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>

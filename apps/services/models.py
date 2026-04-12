@@ -18,6 +18,11 @@ class Service(models.Model):
     duration = models.PositiveIntegerField(
         blank=True, null=True, verbose_name="duration", help_text="Продолжительность в минутах"
     )
+    image = models.ImageField(
+        upload_to='services/',
+        blank=True,
+        null=True
+    )
 
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

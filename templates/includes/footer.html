@@ -1,10 +1,55 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+<footer class="text-light mt-5 pt-5 pb-4">
 
-</body>
-</html>
+    <div class="container">
+
+        <div class="row">
+
+            <div class="col-md-4">
+                <h6 class="mb-3">О компании</h6>
+
+                <ul class="list-unstyled">
+                    <li>
+                        <a href="{% url 'about:history' %}" class="text-white d-block">История компании</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'about:mission' %}" class="text-white d-block">Миссия и ценности</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'about:team' %}" class="text-white d-block">Команда врачей</a>
+                    </li>
+                </ul>
+            </div>
+
+
+            <div class="col-md-2">
+                <h6>Навигация</h6>
+                <a href="/" class="text-white d-block">Главная</a>
+                <a href="/services/" class="text-white d-block">Услуги</a>
+                <a href="/appointments/" class="text-white d-block">Запись</a>
+            </div>
+
+            <div class="col-md-3">
+                <h6>Контакты</h6>
+                <p class="text-white mb-1">г. Минск</p>
+                <p class="text-white mb-1">+375 00 000 00 00</p>
+                <p class="text-white">info@meddiagnostics.com</p>
+            </div>
+
+            <div class="col-md-3">
+                <h6>Соцсети</h6>
+                <a class="text-white me-2"><i class="bi bi-facebook"></i></a>
+                <a class="text-white me-2"><i class="bi bi-instagram"></i></a>
+                <a class="text-white"><i class="bi bi-linkedin"></i></a>
+            </div>
+
+        </div>
+
+        <hr class="my-4">
+
+        <div class="text-center text-white small">
+            © 2026 MedDiagnostics. Все права защищены.
+        </div>
+
+    </div>
+
+</footer>

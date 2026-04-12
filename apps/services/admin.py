@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.utils.html import format_html
+
 from apps.services.models import Service, Category
 
 
@@ -24,6 +26,7 @@ class ServiceAdmin(admin.ModelAdmin):
         "duration",
         "is_active",
         "created_at",
+        "image_preview",
     )
 
     list_filter = (
@@ -46,16 +49,26 @@ class ServiceAdmin(admin.ModelAdmin):
 
     list_select_related = ("category",)
 
-    readonly_fields = ("created_at",)
+    readonly_fields = ("created_at", "image_preview")
+
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" style="width: 120px; border-radius: 10px;" />',
+                obj.image.url
+            )
+        return "Нет изображения"
+
+    image_preview.short_description = "Превью"
 
     fieldsets = (
         ("Основная информация", {
-            "fields": ("name", "description", "category")
+            "fields": ("name", "description", "category", "image")
         }),
         ("Параметры услуги", {
             "fields": ("price", "duration", "is_active")
         }),
         ("Служебная информация", {
-            "fields": ("created_at",)
+            "fields": ("created_at", "image_preview")
         }),
     )

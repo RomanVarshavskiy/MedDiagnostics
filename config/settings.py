@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "apps.appointments",
     "apps.core",
     "apps.dashboard",
+    "apps.about",
 ]
 
 MIDDLEWARE = [

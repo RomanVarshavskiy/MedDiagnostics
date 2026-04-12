@@ -58,3 +58,8 @@ class FeedbackCreateView(CreateView):
 
         messages.error(self.request, "Ошибка при отправке сообщения")
         return super().form_invalid(form)
+
+
+
+class BasePreviewView(TemplateView):
+    template_name = "base.html"

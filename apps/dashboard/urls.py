@@ -1,6 +1,8 @@
 from django.urls import path
-from .views import DashboardAPIView
+from .views import DashboardView
+
+app_name = "dashboard"
 
 urlpatterns = [
-    path("", DashboardAPIView.as_view(), name="dashboard"),
+    path("", DashboardView.as_view(), name="home"),
 ]

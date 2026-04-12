@@ -40,5 +40,18 @@
       "is_active": true,
       "created_at": "2024-01-01T10:00:00Z"
     }
+  },
+  {
+    "model": "services.service",
+    "pk": 3,
+    "fields": {
+      "category": 1,
+      "name": "ЭКГ (электрокардиограмма)",
+      "description": "Исследование электрической активности сердца для выявления нарушений ритма и других патологий",
+      "price": "450.00",
+      "duration": 15,
+      "is_active": true,
+      "created_at": "2024-01-01T10:00:00Z"
+    }
   }
 ]

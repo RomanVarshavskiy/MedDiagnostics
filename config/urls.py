@@ -16,11 +16,14 @@ urlpatterns = [
     path("appointments/", include("apps.appointments.urls", namespace="appointments")),
     path("core/", include("apps.core.urls", namespace="core")),
     path("services/", include("apps.services.urls", namespace="services")),
+    path("dashboard/", include("apps.dashboard.urls", namespace="dashboard")),
+    path("about/", include("apps.about.urls", namespace="about")),
 
     # DRF API
     path('api/users/', include('apps.users.api.api_urls', namespace='api-users')),
     path('api/appointments/', include('apps.appointments.api.api_urls')),
     path("api/services/", include("apps.services.api.api_urls", namespace="api-services")),
+    path("api/dashboard/", include("apps.dashboard.api.api_urls", namespace="api-dashboard")),
 
     # Документация API
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),

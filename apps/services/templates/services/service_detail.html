@@ -3,11 +3,15 @@
 {% block content %}
 <div class="card p-4 shadow-sm">
 
+    {% if service.image %}
+        <img src="{{ service.image.url }}" class="img-fluid rounded mb-3">
+    {% endif %}
+
     <h2>{{ service.name }}</h2>
 
     <p>{{ service.description }}</p>
 
-    <p><strong>Цена:</strong> {{ service.price }} ₴</p>
+    <p><strong>Цена:</strong> {{ service.price|floatformat:2 }} BYN</p>
     <p><strong>Длительность:</strong> {{ service.duration }} мин</p>
 
     <a href="{% url 'appointments:create' %}" class="btn btn-primary">
