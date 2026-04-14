@@ -1,4 +1,4 @@
-from datetime import time, datetime, timedelta
+from datetime import datetime, timedelta
 
 
 def generate_time_slots(start=9, end=18, duration=30):

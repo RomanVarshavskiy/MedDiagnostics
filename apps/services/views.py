@@ -1,20 +1,25 @@
 import logging
 
-from django.urls import reverse_lazy
-from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from apps.services.models import Service
 from apps.services.forms import ServiceForm
+from apps.services.models import Service
 
 logger = logging.getLogger(__name__)
 
+
 class ServiceListView(ListView):
+    """Список услуг с фильтрацией."""
+
     model = Service
     template_name = "services/service_list.html"
     context_object_name = "services"
 
     def get_queryset(self):
+        """Фильтрация списка услуг."""
+
         logger.info("Просмотр списка услуг")
 
         queryset = Service.objects.filter(is_active=True)
@@ -41,17 +46,25 @@ class ServiceListView(ListView):
 
 
 class ServiceDetailView(DetailView):
+    """Детальная страница услуги."""
+
     model = Service
     template_name = "services/service_detail.html"
     context_object_name = "service"
 
 
 class StaffRequiredMixin(UserPassesTestMixin):
+    """Доступ только для сотрудников."""
+
     def test_func(self):
+        """Проверка staff-доступа."""
+
         return self.request.user.is_staff
 
 
 class ServiceCreateView(LoginRequiredMixin, StaffRequiredMixin, CreateView):
+    """Создание услуги."""
+
     model = Service
     form_class = ServiceForm
     template_name = "services/service_form.html"
@@ -59,6 +72,8 @@ class ServiceCreateView(LoginRequiredMixin, StaffRequiredMixin, CreateView):
 
 
 class ServiceUpdateView(LoginRequiredMixin, StaffRequiredMixin, UpdateView):
+    """Редактирование услуги."""
+
     model = Service
     form_class = ServiceForm
     template_name = "services/service_form.html"
@@ -66,6 +81,8 @@ class ServiceUpdateView(LoginRequiredMixin, StaffRequiredMixin, UpdateView):
 
 
 class ServiceDeleteView(LoginRequiredMixin, StaffRequiredMixin, DeleteView):
+    """Удаление услуги."""
+
     model = Service
     template_name = "services/service_confirm_delete.html"
     success_url = reverse_lazy("services:list")

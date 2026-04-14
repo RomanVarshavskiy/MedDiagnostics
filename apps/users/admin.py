@@ -18,4 +18,3 @@ class CustomUserAdmin(admin.ModelAdmin):
     )
 
     search_fields = ("email",)
-

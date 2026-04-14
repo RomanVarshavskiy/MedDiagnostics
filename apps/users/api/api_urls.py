@@ -10,7 +10,7 @@ from apps.users.api.api_views import (
     UserUpdateAPIView,
 )
 
-app_name = "api-users"
+app_name = "users-api"
 
 
 urlpatterns = [

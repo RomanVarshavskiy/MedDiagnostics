@@ -27,13 +27,7 @@ class FeedbackAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at",)
 
     fieldsets = (
-        ("Отправитель", {
-            "fields": ("name", "email")
-        }),
-        ("Сообщение", {
-            "fields": ("message",)
-        }),
-        ("Служебная информация", {
-            "fields": ("created_at",)
-        }),
+        ("Отправитель", {"fields": ("name", "email")}),
+        ("Сообщение", {"fields": ("message",)}),
+        ("Служебная информация", {"fields": ("created_at",)}),
     )

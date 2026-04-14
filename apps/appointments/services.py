@@ -1,11 +1,12 @@
-from django.core.mail import send_mail
+import logging
+
 from django.conf import settings
+from django.core.mail import send_mail
 
 from apps.appointments.models import Appointment
 
-import logging
-
 logger = logging.getLogger(__name__)
+
 
 def send_appointment_confirmation(appointment):
     """Отправка email подтверждения записи."""
@@ -41,6 +42,8 @@ def send_appointment_confirmation(appointment):
 
 
 def create_appointment(user, cleaned_data):
+    """Создаёт запись на приём и отправляет подтверждение."""
+
     appointment = Appointment.objects.create(
         user=user,
         service=cleaned_data["service"],

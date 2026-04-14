@@ -1,9 +1,14 @@
 from rest_framework import serializers
+
 from apps.appointments.models import Appointment
 
 
 class AppointmentSerializer(serializers.ModelSerializer):
+    """Сериализатор для модели записи на приём."""
+
     class Meta:
+        """Настройки сериализатора записи."""
+
         model = Appointment
         fields = [
             "id",
@@ -14,4 +19,3 @@ class AppointmentSerializer(serializers.ModelSerializer):
             "notes",
         ]
         read_only_fields = ["status"]
-        

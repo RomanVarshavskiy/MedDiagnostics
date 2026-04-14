@@ -33,10 +33,10 @@ class AppointmentAdmin(admin.ModelAdmin):
         """Отображает статус с цветом."""
 
         colors = {
-            "pending": "#ffc107",     # желтый
-            "confirmed": "#28a745",   # зеленый
-            "canceled": "#dc3545",    # красный
-            "completed": "#0d6efd",   # синий
+            "pending": "#ffc107",  # желтый
+            "confirmed": "#28a745",  # зеленый
+            "canceled": "#dc3545",  # красный
+            "completed": "#0d6efd",  # синий
         }
 
         color = colors.get(obj.status, "black")

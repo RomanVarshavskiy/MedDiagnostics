@@ -1,4 +1,5 @@
 from django.contrib import admin
+
 from .models import AboutPage
 
 
@@ -9,8 +10,4 @@ class AboutPageAdmin(admin.ModelAdmin):
 
     list_per_page = 20
 
-    fieldsets = (
-        ("📄 Контент страницы", {
-            "fields": ("title", "content")
-        }),
-    )
+    fieldsets = (("📄 Контент страницы", {"fields": ("title", "content")}),)

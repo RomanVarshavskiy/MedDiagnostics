@@ -33,7 +33,7 @@
         <div class="card shadow-sm h-100">
             <div class="card-body">
 
-                {% if service.image %}
+                {% if service.image and service.image.name %}
                     <img src="{{ service.image.url }}" class="card-img-top" style="height:200px; object-fit:cover;">
                 {% endif %}
                 <h5>{{ service.name }}</h5>

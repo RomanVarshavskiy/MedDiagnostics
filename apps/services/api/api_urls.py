@@ -1,7 +1,8 @@
 from django.urls import path
-from .api_views import ServiceListAPI, ServiceDetailAPI
 
-app_name = "services_api"
+from .api_views import ServiceDetailAPI, ServiceListAPI
+
+app_name = "services-api"
 
 urlpatterns = [
     path("", ServiceListAPI.as_view(), name="list"),

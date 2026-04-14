@@ -53,3 +53,17 @@ class User(AbstractUser):
     def __str__(self):
         """Строковое представление пользователя."""
         return self.email
+
+
+class EmailConfirmation(models.Model):
+    """Модель подтверждения email."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="email_confirmations")
+    token = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_used = models.BooleanField(default=False)
+
+    def __str__(self):
+        """Возвращает email и токен."""
+
+        return f"{self.user.email} - {self.token}"

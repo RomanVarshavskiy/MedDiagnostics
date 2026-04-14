@@ -3,9 +3,8 @@ from rest_framework.generics import CreateAPIView, DestroyAPIView, ListAPIView, 
 from rest_framework.permissions import AllowAny
 
 from apps.users.models import User
-from apps.users.serializers import PrivateUserSerializer, PublicUserSerializer
-
 from apps.users.permissions import IsSelfOrAdmin
+from apps.users.serializers import PrivateUserSerializer, PublicUserSerializer
 
 
 @extend_schema(
@@ -14,13 +13,15 @@ from apps.users.permissions import IsSelfOrAdmin
     responses={201: PublicUserSerializer},
 )
 class UserCreateAPIView(CreateAPIView):
-    """Регистрация пользователя."""
+    """Регистрация пользователя через API."""
 
     serializer_class = PublicUserSerializer
     queryset = User.objects.all()
     permission_classes = (AllowAny,)
 
     def perform_create(self, serializer):
+        """Сохранение пользователя с хешированием пароля."""
+
         user = serializer.save()
         user.set_password(serializer.validated_data["password"])
         user.save()
@@ -32,7 +33,7 @@ class UserCreateAPIView(CreateAPIView):
     responses={200: PublicUserSerializer(many=True)},
 )
 class UserListAPIView(ListAPIView):
-    """Список пользователей."""
+    """API список пользователей."""
 
     queryset = User.objects.all()
     serializer_class = PublicUserSerializer
@@ -56,11 +57,13 @@ class UserListAPIView(ListAPIView):
     )
 )
 class UserRetrieveAPIView(RetrieveAPIView):
-    """Просмотр профиля пользователя."""
+    """API профиль пользователя."""
 
     queryset = User.objects.all()
 
     def get_serializer_class(self):
+        """Выбор сериализатора по правам доступа."""
+
         if self.request.user == self.get_object():
             return PrivateUserSerializer
         return PublicUserSerializer
@@ -75,7 +78,7 @@ class UserRetrieveAPIView(RetrieveAPIView):
     },
 )
 class UserUpdateAPIView(UpdateAPIView):
-    """Обновление профиля пользователя."""
+    """API обновление профиля пользователя."""
 
     queryset = User.objects.all()
     serializer_class = PrivateUserSerializer
@@ -91,7 +94,7 @@ class UserUpdateAPIView(UpdateAPIView):
     },
 )
 class UserDestroyAPIView(DestroyAPIView):
-    """Удаление пользователя."""
+    """API удаление пользователя."""
 
     queryset = User.objects.all()
     permission_classes = (IsSelfOrAdmin,)

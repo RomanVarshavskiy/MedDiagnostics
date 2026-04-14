@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Контакты{% endblock %}
+
+{% block content %}
+
+<h1 class="mb-4 text-center">Контакты</h1>
+
+<div class="row">
+
+    <div class="col-md-6">
+        <div class="card p-4 shadow-sm mb-4">
+
+            <h5>Наши контакты</h5>
+
+            <p><strong>Адрес:</strong> г. Минск, ул. Интернациональная, 10</p>
+            <p><strong>Телефон:</strong> +375 00 000 00 00</p>
+            <p><strong>Email:</strong> info@meddiagnostics.com</p>
+
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-4 shadow-sm">
+
+            <h5 class="mb-3">Обратная связь</h5>
+
+            <form method="post" action="{% url 'core:feedback' %}">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    {{ feedback_form.name }}
+                </div>
+
+                <div class="mb-3">
+                    {{ feedback_form.email }}
+                </div>
+
+                <div class="mb-3">
+                    {{ feedback_form.message }}
+                </div>
+
+                <button class="btn btn-primary w-100">
+                    Отправить
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<div class="mt-4">
+    <iframe
+        src="https://www.google.com/maps?q=Minsk&output=embed"
+        width="100%"
+        height="300"
+        style="border:0;"
+        allowfullscreen="">
+    </iframe>
+</div>
+
+{% endblock %}

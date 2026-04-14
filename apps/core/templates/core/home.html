@@ -11,7 +11,8 @@
         <div class="col-md-6">
             <h1 class="display-5 fw-bold">Медицинская диагностика нового уровня</h1>
             <p class="lead">
-                Современное оборудование, опытные специалисты и точные результаты.
+                Мы предоставляем широкий спектр медицинских диагностических услуг с использованием
+                современного оборудования и передовых технологий.
             </p>
             <a href="{% url 'appointments:create' %}" class="btn btn-primary btn-lg">
                 Записаться на приём
@@ -55,7 +56,7 @@
     </div>
 </section>
 
-<section class="bg-light p-5 rounded mb-5">
+<section class="p-5 rounded mb-5">
     <h2 class="text-center mb-4">Почему выбирают нас</h2>
     <div class="row text-center">
 
@@ -77,62 +78,5 @@
     </div>
 </section>
 
-<section class="mb-5">
-    <h2 class="text-center mb-4">О компании</h2>
-    <p class="text-center w-75 mx-auto">
-        Мы предоставляем широкий спектр медицинских диагностических услуг с использованием
-        современного оборудования и передовых технологий.
-    </p>
-</section>
-
-<section class="bg-light p-5 rounded">
-    <h2 class="text-center mb-4">Связаться с нами</h2>
-
-    <form method="post" action="{% url 'core:feedback' %}">
-        {% csrf_token %}
-
-        <div class="row">
-
-            <div class="col-md-6 mb-3">
-                {{ feedback_form.name }}
-            </div>
-
-            <div class="col-md-6 mb-3">
-                {{ feedback_form.email }}
-            </div>
-
-        </div>
-
-        <div class="mb-3">
-            {{ feedback_form.message }}
-        </div>
-
-        <button type="submit" class="btn btn-primary w-100">
-            Отправить
-        </button>
-    </form>
-</section>
-
-<section class="mt-5">
-    <h2 class="text-center mb-4">Контакты</h2>
-
-    <div class="row">
-        <div class="col-md-6">
-            <p><strong>Адрес:</strong> г. Минск, ул. Интернациональная, 10</p>
-            <p><strong>Телефон:</strong> +375 00 000 00 00</p>
-            <p><strong>Email:</strong> info@meddiagnostics.com</p>
-        </div>
-
-        <div class="col-md-6">
-            <iframe
-                src="https://www.google.com/maps?q=Lviv&output=embed"
-                width="100%"
-                height="300"
-                style="border:0;"
-                allowfullscreen="">
-            </iframe>
-        </div>
-    </div>
-</section>
 
 {% endblock %}

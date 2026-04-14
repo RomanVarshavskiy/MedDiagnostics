@@ -1,11 +1,22 @@
-from django.contrib.auth.views import (LoginView, LogoutView, PasswordResetCompleteView, PasswordResetConfirmView,
-                                       PasswordResetDoneView, PasswordResetView)
+from django.contrib.auth.views import (
+    LoginView,
+    LogoutView,
+    PasswordResetCompleteView,
+    PasswordResetConfirmView,
+    PasswordResetDoneView,
+    PasswordResetView,
+)
 from django.urls import path, reverse_lazy
 
-from apps.users.apps import UsersConfig
 from apps.users.forms import CustomUserLoginForm
-from apps.users.views import (BlockUserView, CustomUserListView, ProfileUpdateView, RegisterView, UnblockUserView,
-                         email_verification)
+from apps.users.views import (
+    BlockUserView,
+    CustomUserListView,
+    ProfileUpdateView,
+    RegisterView,
+    UnblockUserView,
+    email_verification,
+)
 
 app_name = "users"
 
@@ -16,7 +27,7 @@ urlpatterns = [
         LoginView.as_view(template_name="users/login.html", authentication_form=CustomUserLoginForm),
         name="login",
     ),
-    path("logout/", LogoutView.as_view(next_page="core:home"), name="logout"),
+    path("logout/", LogoutView.as_view(), name="logout"),
     path("email-confirm/<str:token>/", email_verification, name="email-confirm"),
     path("profile/edit/", ProfileUpdateView.as_view(), name="profile_edit"),
     path("users_list/", CustomUserListView.as_view(), name="users_list"),

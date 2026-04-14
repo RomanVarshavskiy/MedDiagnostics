@@ -1,10 +1,11 @@
 from django.urls import path
+
 from apps.services.views import (
-    ServiceListView,
-    ServiceDetailView,
     ServiceCreateView,
-    ServiceUpdateView,
     ServiceDeleteView,
+    ServiceDetailView,
+    ServiceListView,
+    ServiceUpdateView,
 )
 
 app_name = "services"

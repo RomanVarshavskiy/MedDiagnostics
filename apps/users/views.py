@@ -4,7 +4,7 @@ import secrets
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.auth.models import Group
 from django.core.mail import send_mail
-from django.http import HttpResponseForbidden, HttpResponse, HttpRequest
+from django.http import HttpRequest, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView
@@ -12,26 +12,30 @@ from django.views.generic import CreateView, ListView, UpdateView
 from config.settings import EMAIL_HOST_USER
 
 from .forms import CustomUserCreationForm, ProfileUpdateForm
-from .models import User
+from .models import EmailConfirmation, User
 
 logger = logging.getLogger(__name__)
 
 
 class RegisterView(CreateView):
+    """Регистрация нового пользователя."""
+
     model = User
     form_class = CustomUserCreationForm
     template_name = "users/register.html"
     success_url = reverse_lazy("users:login")
 
     def form_valid(self, form):
+        """Создание пользователя и отправка email подтверждения."""
+
         user = form.save()
         user.is_active = False
+        user.save()
 
         logger.info(f"New user registered | email={user.email}")
 
         token = secrets.token_hex(16)
-        user.token = token
-        user.save()
+        EmailConfirmation.objects.create(user=user, token=token)
 
         # Добавляем пользователя в группу "User"
         group, _ = Group.objects.get_or_create(name="Users")
@@ -53,22 +57,37 @@ class RegisterView(CreateView):
 
 
 def email_verification(request, token):
-    user = get_object_or_404(User, token=token)
+    """Подтверждение email пользователя."""
+
+    confirm = get_object_or_404(EmailConfirmation, token=token)
+
+    user = confirm.user
     user.is_active = True
     user.save()
+
+    confirm.is_used = True
+    confirm.save()
+
     logger.info(f"Пользователь {user.email} подтвердил email и активирован.")
+
     return redirect(reverse("users:login"))
 
 
 class ProfileUpdateView(LoginRequiredMixin, UpdateView):
+    """Редактирование профиля пользователя."""
+
     model = User
     form_class = ProfileUpdateForm
     template_name = "users/profile_edit.html"
 
     def get_object(self, queryset=None):
+        """Возвращает текущего пользователя."""
+
         return self.request.user
 
     def get_success_url(self):
+        """Редирект после обновления профиля."""
+
         return reverse_lazy("users:profile_edit")
 
 
@@ -90,6 +109,8 @@ class BlockUserView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     success_url = reverse_lazy("users:users_list")
 
     def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        """Обработка блокировки пользователя."""
+
         user_to_block = self.get_object()
 
         # запрет блокировки себя и суперпользователей
@@ -113,6 +134,8 @@ class UnblockUserView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     success_url = reverse_lazy("users:users_list")
 
     def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        """Активирует пользователя."""
+
         user_to_unblock = self.get_object()
 
         user_to_unblock.is_active = True

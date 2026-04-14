@@ -19,9 +19,13 @@
             <td>{{ result.created_at|date:"d.m.Y H:i" }}</td>
             <td>{{ result.description }}</td>
             <td>
-                <a href="{{ result.file.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
-                    <i class="bi bi-file-earmark"></i> Открыть
-                </a>
+                {% if result.file %}
+                    <a href="{{ result.file.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                        <i class="bi bi-file-earmark"></i> Открыть
+                    </a>
+                {% else %}
+                    <span class="text-muted">Нет файла</span>
+                {% endif %}
             </td>
         </tr>
         {% empty %}

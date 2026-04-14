@@ -36,8 +36,7 @@ class Appointment(models.Model):
         ]
         constraints = [
             models.UniqueConstraint(
-                fields=["service", "appointment_date", "appointment_time"],
-                name="unique_appointment_slot"
+                fields=["service", "appointment_date", "appointment_time"], name="unique_appointment_slot"
             )
         ]
         ordering = ["-appointment_date", "-appointment_time"]
@@ -46,12 +45,16 @@ class Appointment(models.Model):
 
 
 class DiagnosticResult(models.Model):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    """Результат диагностического исследования."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="diagnostic_results")
 
     appointment = models.ForeignKey(
         Appointment,
         on_delete=models.CASCADE,
-        related_name="results"
+        related_name="results",
+        null=True,
+        blank=True,
     )
 
     file = models.FileField(upload_to="results/")
@@ -59,14 +62,6 @@ class DiagnosticResult(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
 
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="diagnostic_results"
-    )
-
     def __str__(self):
         """Возвращает строковое представление результата диагностики."""
         return f"{self.user} - {self.appointment} ({self.created_at.date()})"
-
-

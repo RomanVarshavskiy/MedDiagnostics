@@ -14,20 +14,8 @@
                 {% endfor %}
             </div>
             <div class="mb-3">
-                {{ form.username }}
-                {% for error in form.username.errors %}
-                <div class="text-danger small">{{ error }}</div>
-                {% endfor %}
-            </div>
-            <div class="mb-3">
-                {{ form.phone_number }}
-                {% for error in form.phone_number.errors %}
-                <div class="text-danger small">{{ error }}</div>
-                {% endfor %}
-            </div>
-            <div class="mb-3">
-                {{ form.country }}
-                {% for error in form.country.errors %}
+                {{ form.phone }}
+                {% for error in form.phone.errors %}
                 <div class="text-danger small">{{ error }}</div>
                 {% endfor %}
             </div>
