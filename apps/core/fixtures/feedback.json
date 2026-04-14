@@ -1,0 +1,12 @@
+[
+  {
+    "model": "core.feedback",
+    "pk": 1,
+    "fields": {
+      "name": "Иван",
+      "email": "ivan@test.com",
+      "message": "Отличный сервис!",
+      "created_at": "2026-04-01T10:00:00Z"
+    }
+  }
+]

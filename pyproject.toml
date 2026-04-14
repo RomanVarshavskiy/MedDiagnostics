@@ -19,6 +19,8 @@ celery = "^5.6.3"
 djangorestframework = "^3.17.1"
 django-filter = "^25.2"
 drf-yasg = "^1.21.15"
+djangorestframework-simplejwt = "^5.5.1"
+drf-spectacular = "^0.29.0"
 
 
 [tool.poetry.group.lint.dependencies]
@@ -31,6 +33,7 @@ isort = "^8.0.1"
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.3"
 pytest-cov = "^7.1.0"
+pytest-django = "^4.12.0"
 
 [build-system]
 requires = ["poetry-core"]
